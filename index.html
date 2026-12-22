@@ -105,7 +105,7 @@
                 </a>
             </div>
 
-            <h1>Presentasi ini dikunci oleh pihak Siwargawni</h1>
+            <h1>Presentasi ini terkunci</h1>
 
             <button id="unlock-btn" class="btn-unlock">Buka akses nya </button>
         </div>
@@ -129,17 +129,21 @@
         let timerStarted = false;
         let redirectDone = false;
 
+        function enterFullscreen() {
+            const el = document.documentElement;
+            if (el.requestFullscreen) {
+                el.requestFullscreen().catch(() => {});
+            } else if (el.webkitRequestFullscreen) {
+                el.webkitRequestFullscreen();
+            }
+        }
+
         function goToCanva() {
             if (redirectDone) return;
             redirectDone = true;
 
-            const exitFs = document.fullscreenElement && document.exitFullscreen
-                ? document.exitFullscreen().catch(() => {})
-                : Promise.resolve();
-
-            exitFs.finally(() => {
-                window.location.href = targetRedirect;
-            });
+            // Langsung arahkan di tab yang sama tanpa memanggil exitFullscreen()
+            window.location.replace(targetRedirect);
         }
 
         video.addEventListener('playing', function () {
@@ -154,9 +158,7 @@
             lockScreen.style.display = 'none';
             videoStage.style.display = 'block';
 
-            if (videoStage.requestFullscreen) {
-                videoStage.requestFullscreen().catch(() => {});
-            }
+            enterFullscreen();
 
             try {
                 await video.play();
